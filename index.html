@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>粉条·游戏新客 WK19→WK20 拆解分析</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f; --bg-card: #12121a; --bg-card-hover: #1a1a28;
+    --text: #e8e8f0; --text-dim: #8888a0;
+    --accent: #ff5722; --accent2: #e91e63; --accent3: #ff9800;
+    --accent4: #2196f3; --accent5: #4caf50; --accent6: #9c27b0; --accent7: #00bcd4;
+    --border: #2a2a3a; --radius: 16px; --radius-sm: 10px;
+    --up: #4caf50; --down: #f44336; --flat: #ff9800;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .hero { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 24px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at 50% 0%, rgba(244,67,54,0.15) 0%, transparent 60%); animation: heroGlow 8s ease-in-out infinite alternate; }
+  @keyframes heroGlow { 0% { transform: translate(0,0); opacity: 0.5; } 100% { transform: translate(5%,5%); opacity: 1; } }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; background: rgba(244,67,54,0.12); border: 1px solid rgba(244,67,54,0.25); border-radius: 100px; font-size: 13px; color: var(--down); letter-spacing: 1px; margin-bottom: 32px; }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; line-height: 1.15; margin-bottom: 8px; background: linear-gradient(135deg, #fff 0%, #ff8a80 50%, var(--down) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 1.05rem; color: var(--text-dim); max-width: 600px; margin: 24px auto 40px; }
+  .hero-kpi { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .hero-kpi-item { text-align: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 28px; }
+  .hero-kpi-item .num { font-size: 1.8rem; font-weight: 800; }
+  .hero-kpi-item .num.up { color: var(--up); }
+  .hero-kpi-item .num.down { color: var(--down); }
+  .hero-kpi-item .num.flat { color: var(--flat); }
+  .hero-kpi-item .label { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 0 24px; height: 56px; display: flex; align-items: center; background: rgba(10,10,15,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .nav-brand { font-weight: 700; font-size: 14px; }
+  .nav-links { display: flex; gap: 20px; list-style: none; font-size: 13px; margin-left: auto; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+
+  .section { max-width: 1100px; margin: 0 auto; padding: 80px 24px; }
+  .section-header { margin-bottom: 48px; text-align: center; }
+  .section-tag { display: inline-block; padding: 4px 14px; border-radius: 100px; font-size: 12px; letter-spacing: 2px; margin-bottom: 12px; }
+  .section-tag.logic { background: rgba(156,39,176,0.1); border: 1px solid rgba(156,39,176,0.2); color: var(--accent6); }
+  .section-tag.big { background: rgba(244,67,54,0.1); border: 1px solid rgba(244,67,54,0.2); color: var(--down); }
+  .section-tag.mid { background: rgba(255,152,0,0.1); border: 1px solid rgba(255,152,0,0.2); color: var(--flat); }
+  .section-tag.small { background: rgba(33,150,243,0.1); border: 1px solid rgba(33,150,243,0.2); color: var(--accent4); }
+  .section-tag.action { background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.2); color: var(--accent5); }
+  .section-header h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; margin-bottom: 12px; }
+  .section-header p { color: var(--text-dim); max-width: 600px; margin: 0 auto; font-size: 0.95rem; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; transition: all 0.3s ease; }
+  .card:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
+  .card h3 { font-size: 1.05rem; margin-bottom: 12px; }
+  .card .card-num { font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
+  .card .card-num.up { color: var(--up); }
+  .card .card-num.down { color: var(--down); }
+  .card p { font-size: 0.88rem; color: var(--text-dim); line-height: 1.5; }
+
+  .logic-box { background: rgba(156,39,176,0.08); border: 1px solid rgba(156,39,176,0.2); border-radius: var(--radius); padding: 32px; margin: 24px 0; }
+  .logic-box h3 { color: var(--accent6); font-size: 1.2rem; margin-bottom: 16px; }
+  .logic-box .logic-step { margin-bottom: 20px; }
+  .logic-box .logic-step h4 { font-size: 0.95rem; margin-bottom: 8px; }
+  .logic-box .logic-step p { font-size: 0.88rem; color: var(--text-dim); }
+  .logic-box .logic-step .why { display: inline-block; padding: 2px 8px; background: rgba(255,152,0,0.1); border-radius: 4px; color: var(--flat); font-size: 0.75rem; margin-left: 4px; }
+
+  .insight-box { background: rgba(255,87,34,0.08); border: 1px solid rgba(255,87,34,0.2); border-radius: var(--radius-sm); padding: 20px 24px; margin: 24px 0; }
+  .insight-box h4 { font-size: 0.9rem; color: var(--accent); margin-bottom: 8px; }
+  .insight-box p { font-size: 0.88rem; color: var(--text-dim); }
+  .insight-box p strong { color: var(--text); }
+  .insight-box.green { background: rgba(76,175,80,0.08); border-color: rgba(76,175,80,0.2); }
+  .insight-box.green h4 { color: var(--accent5); }
+
+  .data-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.88rem; }
+  .data-table th { text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.03); border-bottom: 2px solid var(--border); font-weight: 600; color: var(--text-dim); font-size: 0.78rem; }
+  .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .up-text { color: var(--up); font-weight: 600; }
+  .down-text { color: var(--down); font-weight: 600; }
+  .flat-text { color: var(--flat); font-weight: 600; }
+
+  .chart-box { width: 100%; height: 350px; margin: 24px 0; }
+  .chart-box.sm { height: 260px; }
+
+  .priority-tag { display: inline-flex; padding: 2px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; }
+  .priority-tag.high { background: rgba(244,67,54,0.15); color: var(--down); }
+  .priority-tag.medium { background: rgba(255,152,0,0.15); color: var(--flat); }
+  .priority-tag.low { background: rgba(33,150,243,0.15); color: var(--accent4); }
+
+  .footer { text-align: center; padding: 48px 24px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.8rem; }
+  .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  .flow-diagram { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 24px; margin: 24px 0; flex-wrap: wrap; }
+  .flow-node { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px 20px; text-align: center; min-width: 120px; }
+  .flow-node.big { border-color: rgba(244,67,54,0.4); }
+  .flow-node.mid { border-color: rgba(255,152,0,0.4); }
+  .flow-node.small { border-color: rgba(33,150,243,0.4); }
+  .flow-node h5 { font-size: 0.85rem; margin-bottom: 4px; }
+  .flow-node p { font-size: 0.75rem; color: var(--text-dim); }
+  .flow-arrow { color: var(--text-dim); font-size: 1.5rem; }
+
+  @media (max-width: 640px) {
+    .section { padding: 48px 16px; }
+    .hero-kpi { gap: 16px; }
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">🦐 粉条·游戏新客</div>
+  <ul class="nav-links">
+    <li><a href="#logic">食用逻辑</a></li>
+    <li><a href="#big">大·总量</a></li>
+    <li><a href="#mid">中·结构</a></li>
+    <li><a href="#small">小·个案</a></li>
+    <li><a href="#action">调研方向</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">粉条·游戏新客业务合作运营 · WK19→WK20 · 周对比拆解</div>
+  <h1>消耗 -52.5%，但效率反而提升了</h1>
+  <p class="hero-sub">预算砍了一半，但转化只掉了10% → 不是效果不行，是广告主主动缩预算</p>
+  <div class="hero-kpi">
+    <div class="hero-kpi-item"><div class="num down">-52.5%</div><div class="label">消耗变化</div></div>
+    <div class="hero-kpi-item"><div class="num down">-10.2%</div><div class="label">转化变化</div></div>
+    <div class="hero-kpi-item"><div class="num up">-47%</div><div class="label">CPA(单转化成本)变化</div></div>
+    <div class="hero-kpi-item"><div class="num up">+3人</div><div class="label">新客入局</div></div>
+  </div>
+</section>
+
+<!-- ===== 食用逻辑 ===== -->
+<section id="logic" class="section">
+  <div class="section-header fade-in">
+    <div class="section-tag logic">🧠 食用逻辑 · 先懂方法，再看结论</div>
+    <h2>这份报告怎么读？</h2>
+    <p>三层递进：总量→结构→个案，每层回答一个不同的问题</p>
+  </div>
+
+  <div class="flow-diagram fade-in">
+    <div class="flow-node big"><h5>🔴 大</h5><p>总量变了多少？</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node mid"><h5>🟡 中</h5><p>谁在变？结构变了没？</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node small"><h5>🔵 小</h5><p>具体是谁？接下来怎么查？</p></div>
+  </div>
+
+  <div class="logic-box fade-in">
+    <h3>这个项目是什么？</h3>
+    <div class="logic-step">
+      <p>139个游戏行业广告主（游戏公司），花钱在快手平台买流量 → 用户看到广告 → 用户下载游戏或私信咨询 → 这叫"转化"。我们的核心指标是<strong>消耗</strong>（花了多少钱）和<strong>转化</strong>（获得了多少用户）。</p>
+    </div>
+  </div>
+
+  <div class="logic-box fade-in">
+    <h3>🔴 大层逻辑：总量变了多少？</h3>
+    <div class="logic-step">
+      <h4>看什么？消耗 + 展示 + 点击 + 转化 + CPA <span class="why">为什么？</span></h4>
+      <p>老板第一个问题永远是"这周花了多少钱"。但只看消耗不够——消耗下降可能有两种原因：</p>
+      <p><strong>① 效果变差了</strong>：花同样的钱转化少了 → 广告不灵了 → 最坏情况</p>
+      <p><strong>② 预算缩减了</strong>：花少了但转化比例没变 → 广告主主动砍钱 → 策略调整</p>
+      <p>所以必须同时看消耗和转化。CPA（单转化成本）= 消耗/转化，CPA降了说明效率提高了。</p>
+    </div>
+    <div class="logic-step">
+      <h4>关键判断 <span class="why">为什么看CPA？</span></h4>
+      <p>消耗-52.5% + 转化-10.2% → CPA降47% → <strong>不是效果不行，是广告主不想花了</strong>。就像你花100块买了10个苹果，现在花50块买了9个苹果——单价从10块变成了5.5块，你反而买得更便宜了。</p>
+    </div>
+  </div>
+
+  <div class="logic-box fade-in">
+    <h3>🟡 中层逻辑：谁在变？结构变了没？</h3>
+    <div class="logic-step">
+      <h4>维度① 人群占比 <span class="why">为什么？</span></h4>
+      <p>多少广告主↑、多少↓、多少停投 → 判断是"集体下滑"还是"少数拖垮"。就像班级平均分从80跌到60——可能只是1个学霸转学了，其他人没变。</p>
+    </div>
+    <div class="logic-step">
+      <h4>维度② T分层（头部/腰部/尾部） <span class="why">为什么？</span></h4>
+      <p>头部(20%)贡献大部分消耗 → 它们稳不稳？腰部(60%)是增长潜力 → 有没有停滞？尾部(20%)是基础盘。</p>
+    </div>
+    <div class="logic-step">
+      <h4>维度③ 流量类型（图文 vs 直播） <span class="why">为什么？</span></h4>
+      <p>游戏客户推的是图文广告还是直播推广？哪种效果变了？直播效果好就加大直播投入。</p>
+    </div>
+    <div class="logic-step">
+      <h4>维度④ 优化目标（私信/直播观众/点赞） <span class="why">为什么？</span></h4>
+      <p>不同目标代表不同策略。私信=让用户发消息咨询游戏，直播观众=让用户进直播间，点赞=让用户关注内容。消耗分配在这里变了 → 策略在调整。</p>
+    </div>
+  </div>
+
+  <div class="logic-box fade-in">
+    <h3>🔵 小层逻辑：具体是谁？接下来怎么查？</h3>
+    <div class="logic-step">
+      <h4>TOP5下降 + TOP5上升 + 停投预警 + 新客入局 <span class="why">为什么？</span></h4>
+      <p>数据告诉你"变了"，但不能告诉你"为什么变了"。小层的作用是<strong>指出应该去问谁、问什么</strong>——哪几个广告主砍了预算需要去聊？哪几个新客效果好可以加大投入？</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 大 ===== -->
+<section id="big" class="section">
+  <div class="section-header fade-in">
+    <div class="section-tag big">大 · 总数变化</div>
+    <h2>消耗暴跌52%，但效率反而提升47%</h2>
+    <p>不是效果不行了，是广告主集体缩预算</p>
+  </div>
+  <div class="card-grid fade-in">
+    <div class="card">
+      <div class="card-num down">134,055 → 63,672</div>
+      <h3>消耗(元级)</h3>
+      <p>-52.5% | 广告主花了一半的钱</p>
+    </div>
+    <div class="card">
+      <div class="card-num down">54,845 → 49,229</div>
+      <h3>转化</h3>
+      <p>-10.2% | 转化只掉了一小部分</p>
+    </div>
+    <div class="card">
+      <div class="card-num up">2.45 → 1.30</div>
+      <h3>CPA(单转化成本)</h3>
+      <p>-47% | 获得一个用户的成本反而更低了</p>
+    </div>
+    <div class="card">
+      <div class="card-num flat">16 → 19</div>
+      <h3>活跃广告主数</h3>
+      <p>+3人 | 有新客入局，但总消耗仍在跌</p>
+    </div>
+  </div>
+
+  <table class="data-table fade-in">
+    <thead><tr><th>指标</th><th>WK19</th><th>WK20</th><th>变化率</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>消耗</td><td>134,055</td><td>63,672</td><td class="down-text">-52.5%</td><td>预算大幅缩减</td></tr>
+      <tr><td>展示</td><td>17,638,549</td><td>12,173,067</td><td class="down-text">-31.1%</td><td>广告曝光减少</td></tr>
+      <tr><td>点击</td><td>80,259</td><td>55,950</td><td class="down-text">-30.3%</td><td>用户互动减少</td></tr>
+      <tr><td>转化</td><td>54,845</td><td>49,229</td><td class="down-text">-10.2%</td><td>转化降幅远小于消耗</td></tr>
+      <tr><td>CTR(点击率)</td><td>0.454%</td><td>0.460%</td><td class="up-text">+1.3%</td><td>广告吸引力微升</td></tr>
+      <tr><td>CPA</td><td>2.45</td><td>1.30</td><td class="up-text">-47%</td><td>效率大幅提升！</td></tr>
+    </tbody>
+  </table>
+
+  <div class="insight-box green fade-in">
+    <h4>✅ 核心判断：不是效果不行，是预算缩减</h4>
+    <p>消耗暴跌52%但转化只掉10% → CPA反而降了47% → 说明<strong>广告效率提高了</strong>，只是广告主不想花那么多钱了。就像花100块买10个苹果 → 现在花50块买9个苹果 → 单价从10块变成5.5块，反而买得更便宜了。</p>
+  </div>
+
+  <div id="chart-bridge" class="chart-box fade-in"></div>
+</section>
+
+<!-- ===== 中 ===== -->
+<section id="mid" class="section">
+  <div class="section-header fade-in">
+    <div class="section-tag mid">中 · 结构拆解</div>
+    <h2>谁在变？1个大户拖垮总量，直播效果爆发</h2>
+  </div>
+
+  <div class="insight-box fade-in">
+    <h4>⚠️ 1个超级大户砍了90%预算，拖垮总量</h4>
+    <p>广告主<strong>2071027550</strong>占WK19总量49%（66,058），WK20只剩6,095(-90.8%) → 去掉它，其余33人仅跌<strong>-15.3%</strong>，而不是-52.5%。就像班级平均分暴跌，其实只是第一名转学了。</p>
+  </div>
+
+  <div class="card-grid fade-in">
+    <div class="card">
+      <div class="card-num up">10人</div>
+      <h3>消耗上升（含6新客）</h3>
+      <p>约29%，含6个WK19=0的新客入局</p>
+    </div>
+    <div class="card">
+      <div class="card-num down">10人</div>
+      <h3>消耗下降</h3>
+      <p>约29%，1个超级大户砍90%</p>
+    </div>
+    <div class="card">
+      <div class="card-num down">4人</div>
+      <h3>停投</h3>
+      <p>上周花钱这周彻底停了</p>
+    </div>
+  </div>
+
+  <h3 class="fade-in" style="margin-top:48px;text-align:center;">流量类型变化</h3>
+  <table class="data-table fade-in">
+    <thead><tr><th>类型</th><th>WK19消耗</th><th>WK20消耗</th><th>消耗变化</th><th>WK19转化</th><th>WK20转化</th><th>转化变化</th></tr></thead>
+    <tbody>
+      <tr><td>图文(PHOTO)</td><td>129,174</td><td>60,056</td><td class="down-text">-53.5%</td><td>54,812</td><td>43,811</td><td class="down-text">-20.1%</td></tr>
+      <tr><td><strong>直播(LIVE)</strong></td><td>4,881</td><td>3,616</td><td class="down-text">-26%</td><td>33</td><td><strong>5,418</strong></td><td class="up-text">+16,227%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="insight-box green fade-in">
+    <h4>🔥 直播转化从33→5,418！效果爆发</h4>
+    <p>直播消耗只占3.6%但转化暴涨160倍 → <strong>直播推广突然变得极其高效</strong>。图文消耗暴跌53%但转化只跌20% → 图文效率也在提升。结论：<strong>两种流量的效率都在变好</strong>，只是预算在缩减。</p>
+  </div>
+
+  <h3 class="fade-in" style="margin-top:48px;text-align:center;">优化目标分布</h3>
+  <table class="data-table fade-in">
+    <thead><tr><th>优化目标</th><th>WK19消耗</th><th>WK19占比</th><th>WK20消耗</th><th>WK20占比</th><th>转化变化</th></tr></thead>
+    <tbody>
+      <tr><td>私信(PRIVATE_MSG)</td><td>128,755</td><td>96%</td><td>59,710</td><td>94%</td><td class="down-text">-35.2%</td></tr>
+      <tr><td>直播观众</td><td>4,881</td><td>3.6%</td><td>3,580</td><td>5.6%</td><td class="flat-text">-1.1%</td></tr>
+      <tr><td><strong>图文点赞</strong></td><td>333</td><td>0.3%</td><td>345</td><td>0.5%</td><td class="up-text">+47%</td></tr>
+      <tr><td>快速转化(新)</td><td>0</td><td>-</td><td>36.6</td><td>0.1%</td><td>🆕 3,598转化</td></tr>
+    </tbody>
+  </table>
+
+  <div id="chart-optgoal" class="chart-box sm fade-in"></div>
+</section>
+
+<!-- ===== 小 ===== -->
+<section id="small" class="section">
+  <div class="section-header fade-in">
+    <div class="section-tag small">小 · 代表个案</div>
+    <h2>具体是谁？谁停投了？谁入局了？</h2>
+  </div>
+
+  <h3 class="fade-in">🔴 TOP5消耗下降最严重</h3>
+  <table class="data-table fade-in">
+    <thead><tr><th>#</th><th>广告主</th><th>WK19消耗</th><th>WK20消耗</th><th>降幅</th><th>WK19转化</th><th>WK20转化</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>2071027550</strong></td><td>66,058</td><td>6,095</td><td class="down-text">-90.8%</td><td>10,945</td><td>550</td><td>占49%总量的超级大户，几乎停投</td></tr>
+      <tr><td>2</td><td>4738545026</td><td>276</td><td>12</td><td class="down-text">-95.7%</td><td>263</td><td>3</td><td>转化也接近0，全面停摆</td></tr>
+      <tr><td>3</td><td>12582953</td><td>4,871</td><td>3,551</td><td class="down-text">-27%</td><td>8,105</td><td>6,223</td><td>大户稳健削减，仍在投</td></tr>
+      <tr><td>4</td><td>1100348491</td><td>510</td><td>389</td><td class="down-text">-23.7%</td><td>9</td><td>9</td><td>中腰部缓慢缩减</td></tr>
+      <tr><td>5</td><td>2239267721</td><td>451</td><td>389</td><td class="down-text">-13.7%</td><td>628</td><td>450</td><td>小幅缩减</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="fade-in" style="margin-top:36px;">🟢 TOP5消耗上升/新客入局</h3>
+  <table class="data-table fade-in">
+    <thead><tr><th>#</th><th>广告主</th><th>WK19</th><th>WK20</th><th>增幅</th><th>WK20转化</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>3417179299</td><td>196</td><td>1,193</td><td class="up-text">+510%</td><td>347</td><td>老客爆发，消耗翻了6倍</td></tr>
+      <tr><td>2</td><td>🆕 5215755447</td><td>0</td><td>50</td><td>🆕新客</td><td>2,394</td><td>新客入局，转化效果极好！</td></tr>
+      <tr><td>3</td><td>951520080</td><td>50</td><td>160</td><td class="up-text">+220%</td><td>4,761</td><td>消耗翻倍，转化翻倍</td></tr>
+      <tr><td>4</td><td>🆕 1556370429</td><td>0</td><td>168</td><td>🆕新客</td><td>42</td><td>新客入局</td></tr>
+      <tr><td>5</td><td>🆕 1299025412</td><td>0</td><td>36.6</td><td>🆕新客</td><td>3,598</td><td>新客，高转化效率</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="fade-in" style="margin-top:36px;">⚠️ 停投预警</h3>
+  <table class="data-table fade-in">
+    <thead><tr><th>广告主</th><th>WK19消耗</th><th>WK20消耗</th><th>WK19转化</th><th>警示</th></tr></thead>
+    <tbody>
+      <tr><td>3401060935</td><td>50</td><td class="down-text">0</td><td>1,785</td><td>🔥 超高效率(50→1,785转化)却停投了！</td></tr>
+      <tr><td>275148395</td><td>220</td><td class="down-text">0</td><td>16</td><td>中等消耗停投</td></tr>
+      <tr><td>1864361546</td><td>217</td><td class="down-text">0</td><td>161</td><td>中等消耗停投</td></tr>
+      <tr><td>2913411332</td><td>50</td><td class="down-text">0</td><td>25</td><td>小消耗停投</td></tr>
+    </tbody>
+  </table>
+
+  <div class="insight-box fade-in">
+    <h4>🔍 关键发现</h4>
+    <p><strong>3401060935最值得关注</strong>：50消耗→1,785转化（CPA=0.028，超级高效）却停投了 → 是游戏上线结束了？还是不知道效果这么好？</p>
+    <p><strong>5215755447是新客亮点</strong>：50消耗→2,394转化 → 新客效果极好，应该加大投入</p>
+  </div>
+</section>
+
+<!-- ===== 调研方向 ===== -->
+<section id="action" class="section">
+  <div class="section-header fade-in">
+    <div class="section-tag action">🎯 调研方向</div>
+    <h2>接下来去问谁？问什么？</h2>
+    <p>数据告诉你"变了"，去聊才能知道"为什么变了"</p>
+  </div>
+  <div class="card-grid fade-in">
+    <div class="card">
+      <span class="priority-tag high">最高优先</span>
+      <h3 style="margin-top:12px">2071027550为什么砍90%？</h3>
+      <p>一家占总量49%，它砍预算=项目崩盘。是游戏版本结束了？还是转投其他渠道？</p>
+    </div>
+    <div class="card">
+      <span class="priority-tag high">最高优先</span>
+      <h3 style="margin-top:12px">直播转化为什么从33→5,418？</h3>
+      <p>直播效果爆发160倍，是某款游戏直播推广策略变了？还是新主播入局？</p>
+    </div>
+    <div class="card">
+      <span class="priority-tag medium">高优先</span>
+      <h3 style="margin-top:12px">3401060935为什么停投？</h3>
+      <p>50消耗→1,785转化，超级高效却停了 → 是不知道效果好还是游戏结束了？</p>
+    </div>
+    <div class="card">
+      <span class="priority-tag medium">高优先</span>
+      <h3 style="margin-top:12px">5个新客能撑多久？</h3>
+      <p>5215755447(2,394转化)、1299025412(3,598转化)效果不错，能持续吗？需要跟进</p>
+    </div>
+    <div class="card">
+      <span class="priority-tag low">中优先</span>
+      <h3 style="margin-top:12px">私信转化率为什么降35%？</h3>
+      <p>占96%消耗的私信转化效率下降 → 用户对私信咨询游戏的意愿减弱了？</p>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <p>🦐 虾团队 · 粉条·游戏新客消耗拆解分析 · WK19(05/11-05/17)→WK20(05/18-05/24)</p>
+  <p>数据来源：ks_ad_bi.gaia_acc_dm_fanstop_tfc_effect_creative_pos_usr_core_aggr_di_view_v1 · 139个指定payer_id · KESS Agent取数 · 2026-05-26</p>
+</div>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// 桥图：消耗变化分解
+const bridgeChart = echarts.init(document.getElementById('chart-bridge'));
+bridgeChart.setOption({
+  backgroundColor: 'transparent',
+  title: { text: 'WK19→WK20 消耗变化分解（去掉超级大户后仅跌15%）', left: 'center', textStyle: { color: '#e8e8f0', fontSize: 13 } },
+  tooltip: { trigger: 'axis' },
+  xAxis: { type: 'category', data: ['WK19总量', '超级大户\n2071027550\n-59,963', '其余33人\n-9,420', 'WK20总量'], axisLine: { lineStyle: { color: '#2a2a3a' } }, axisLabel: { color: '#8888a0' } },
+  yAxis: { type: 'value', axisLine: { lineStyle: { color: '#2a2a3a' } }, axisLabel: { color: '#8888a0' }, splitLine: { lineStyle: { color: '#1a1a28' } } },
+  series: [{
+    type: 'bar', barWidth: 50,
+    data: [
+      { value: 134055, itemStyle: { color: '#2196f3' } },
+      { value: -59963, itemStyle: { color: '#f44336' } },
+      { value: -9420, itemStyle: { color: '#ff9800' } },
+      { value: 63672, itemStyle: { color: '#f44336' } }
+    ],
+    label: { show: true, position: 'top', color: '#e8e8f0', formatter: p => Math.abs(p.value).toFixed(0) }
+  }]
+});
+
+// 优化目标变化
+const goalChart = echarts.init(document.getElementById('chart-optgoal'));
+goalChart.setOption({
+  backgroundColor: 'transparent',
+  title: { text: '优化目标·消耗占比变化', left: 'center', textStyle: { color: '#e8e8f0', fontSize: 13 } },
+  tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+  series: [
+    {
+      type: 'pie', radius: ['30%', '55%'], center: ['25%', '55%'],
+      data: [
+        { value: 128755, name: '私信', itemStyle: { color: '#f44336' } },
+        { value: 4881, name: '直播观众', itemStyle: { color: '#2196f3' } },
+        { value: 333, name: '图文点赞', itemStyle: { color: '#4caf50' } }
+      ],
+      label: { color: '#e8e8f0', fontSize: 11, formatter: '{b}\n{d}%' }
+    },
+    {
+      type: 'pie', radius: ['30%', '55%'], center: ['75%', '55%'],
+      data: [
+        { value: 59710, name: '私信', itemStyle: { color: '#f44336' } },
+        { value: 3580, name: '直播观众', itemStyle: { color: '#2196f3' } },
+        { value: 345, name: '图文点赞', itemStyle: { color: '#4caf50' } },
+        { value: 36.6, name: '快速转化', itemStyle: { color: '#9c27b0' } }
+      ],
+      label: { color: '#e8e8f0', fontSize: 11, formatter: '{b}\n{d}%' }
+    }
+  ],
+  graphic: [
+    { type: 'text', left: '10%', top: '5%', style: { text: 'WK19', fill: '#8888a0', fontSize: 14 } },
+    { type: 'text', left: '65%', top: '5%', style: { text: 'WK20', fill: '#8888a0', fontSize: 14 } }
+  ]
+});
+
+window.addEventListener('resize', () => { bridgeChart.resize(); goalChart.resize(); });
+</script>
+</body>
+</html>
